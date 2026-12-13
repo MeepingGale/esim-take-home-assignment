@@ -1,0 +1,23 @@
+{
+  "error": "",
+  "message": "",
+  "request_id": "req-ready",
+  "response": {
+    "order_list": [
+      {
+        "order_sn": "2612120RDY001",
+        "order_status": "READY_TO_SHIP",
+        "currency": "MYR",
+        "create_time": 1796000000,
+        "update_time": 1796000100,
+        "pay_time": 1796000050,
+        "total_amount": 75.0,
+        "buyer_user_id": 90001,
+        "buyer_username": "buyer_one",
+        "item_list": [
+          { "item_id": 111, "item_name": "eSIM Japan", "model_id": 222, "model_sku": "SKU-PLACEHOLDER", "model_quantity_purchased": 3, "model_discounted_price": 25.0, "model_original_price": 30.0, "order_item_id": 333 }
+        ]
+      }
+    ]
+  }
+}

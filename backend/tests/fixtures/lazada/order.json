@@ -1,0 +1,14 @@
+{
+  "code": "0",
+  "request_id": "req-order",
+  "data": {
+    "order_id": "26121200001",
+    "created_at": "2026-12-12 10:00:00 +0800",
+    "updated_at": "2026-12-12 10:05:00 +0800",
+    "statuses": ["pending"],
+    "price": "75.00",
+    "customer_first_name": "Aisha",
+    "customer_last_name": "Rahman",
+    "buyer_id": "8800123"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "code": "0",
+  "request_id": "req-items",
+  "data": [
+    { "order_item_id": "7001", "order_id": "26121200001", "status": "pending", "item_price": "25.00", "paid_price": "25.00", "sku": "SKU-PLACEHOLDER", "sku_id": "5551", "is_digital": 1, "need_cancel_confirm": false, "is_cancel_pending": false, "reverse_order_id": "" },
+    { "order_item_id": "7002", "order_id": "26121200001", "status": "pending", "item_price": "25.00", "paid_price": "25.00", "sku": "SKU-PLACEHOLDER", "sku_id": "5551", "is_digital": 1, "need_cancel_confirm": false, "is_cancel_pending": false, "reverse_order_id": "" },
+    { "order_item_id": "7003", "order_id": "26121200001", "status": "pending", "item_price": "25.00", "paid_price": "25.00", "sku": "SKU-PLACEHOLDER", "sku_id": "5551", "is_digital": 1, "need_cancel_confirm": false, "is_cancel_pending": false, "reverse_order_id": "" }
+  ]
+}

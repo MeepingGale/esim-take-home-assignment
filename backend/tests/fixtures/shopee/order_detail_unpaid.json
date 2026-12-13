@@ -1,0 +1,22 @@
+{
+  "error": "",
+  "message": "",
+  "request_id": "req-unpaid",
+  "response": {
+    "order_list": [
+      {
+        "order_sn": "2612120UNP001",
+        "order_status": "UNPAID",
+        "currency": "MYR",
+        "create_time": 1796000000,
+        "update_time": 1796000000,
+        "total_amount": 25.0,
+        "buyer_user_id": 90002,
+        "buyer_username": "buyer_two",
+        "item_list": [
+          { "item_id": 111, "item_name": "eSIM Japan", "model_id": 222, "model_sku": "SKU-PLACEHOLDER", "model_quantity_purchased": 1, "model_discounted_price": 25.0, "model_original_price": 30.0, "order_item_id": 334 }
+        ]
+      }
+    ]
+  }
+}

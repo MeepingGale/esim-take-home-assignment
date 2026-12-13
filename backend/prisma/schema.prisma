@@ -1,0 +1,305 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Channel {
+  WEBSITE
+  SHOPEE
+  LAZADA
+}
+
+enum ProductType {
+  DAILY_PACK
+  DATA_PACK
+}
+
+enum ListingStatus {
+  DRAFT
+  LIVE
+  DELISTED
+}
+
+enum OrderStatus {
+  RECEIVED
+  FULFILLING
+  COMPLETED
+  PARTIALLY_FAILED
+  CANCELLED
+}
+
+enum UnitStatus {
+  PENDING
+  SUBMITTING
+  AWAITING_ISSUE
+  ISSUED
+  DELIVERED
+  FAILED
+  REFUNDED
+}
+
+enum AttemptStatus {
+  SENT
+  ACCEPTED
+  FAILED
+}
+
+enum RefundStatus {
+  REQUESTED
+  COMPLETED
+  REJECTED
+}
+
+enum RefundCase {
+  BEFORE_ACTIVATION
+  AFTER_USE
+  PROVIDER_FAILURE
+}
+
+enum EventSource {
+  PROVIDER
+  SHOPEE
+  LAZADA
+}
+
+enum SettlementSource {
+  SHOPEE_ESCROW
+  LAZADA_FINANCE
+}
+
+model PricingConfig {
+  id        Int      @id @default(1)
+  markup    Decimal  @db.Decimal(8, 4)
+  fxUsdMyr  Decimal  @db.Decimal(18, 8)
+  updatedAt DateTime @updatedAt
+}
+
+model Destination {
+  key          String            @id // "CN", "HK-MO"
+  name         String
+  countryCodes String[]
+  products     ProviderProduct[]
+  listings     Listing[]
+}
+
+model ProviderProduct {
+  productCode    String      @id
+  destinationKey String
+  productType    ProductType
+  name           String
+  allowanceLabel String // "1GB/Day", "Unlimited", "100GB/Day", "10GB"
+  allowanceRank  Int
+  usageDays      Int
+  validityDays   Int
+  netPriceUsd    Decimal     @db.Decimal(28, 2)
+  onSale         Boolean     @default(true)
+  cardType       String?
+  periodType     Int? // documented, absent in data
+  raw            Json
+  syncedAt       DateTime
+
+  destination Destination @relation(fields: [destinationKey], references: [key], onDelete: Restrict)
+  variations  Variation[]
+
+  @@index([destinationKey, productType])
+}
+
+model Listing {
+  id             String        @id @default(uuid())
+  channel        Channel
+  destinationKey String
+  productType    ProductType
+  title          String
+  tier1Name      String // "Data"
+  tier2Name      String // "Days"
+  status         ListingStatus @default(DRAFT)
+  externalItemId String?
+
+  destination Destination @relation(fields: [destinationKey], references: [key], onDelete: Restrict)
+  variations  Variation[]
+
+  @@unique([channel, title])
+  @@unique([channel, externalItemId])
+}
+
+model Variation {
+  id               String   @id @default(uuid())
+  listingId        String
+  channel          Channel // = listing.channel
+  productCode      String // also the seller SKU
+  tier1Value       String
+  tier2Value       String
+  externalSkuId    String? // Shopee model_id / Lazada SkuId
+  priceMyr         Decimal  @db.Decimal(12, 2) // effective
+  priceOverrideMyr Decimal? @db.Decimal(12, 2)
+  pushedPriceMyr   Decimal? @db.Decimal(12, 2) // last accepted by platform
+  pushError        String?
+  active           Boolean  @default(true)
+
+  listing    Listing         @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  product    ProviderProduct @relation(fields: [productCode], references: [productCode], onDelete: Restrict)
+  orderItems OrderItem[]
+
+  @@unique([channel, productCode]) // R1.5
+  @@unique([listingId, tier1Value, tier2Value]) // R1.2
+}
+
+model Order {
+  id              String      @id @default(uuid())
+  channel         Channel
+  externalOrderId String
+  accessToken     String      @unique // buyer link, 32 random bytes base64url
+  status          OrderStatus @default(RECEIVED)
+  buyerEmail      String?
+  buyerName       String?
+  buyerRef        String?
+  currency        String      @default("MYR")
+  totalPaidMyr    Decimal     @db.Decimal(12, 2)
+  paidAt          DateTime
+  raw             Json
+  createdAt       DateTime    @default(now())
+
+  items       OrderItem[]
+  refunds     Refund[]
+  settlements SettlementLine[]
+
+  @@unique([channel, externalOrderId]) // R3.3
+  @@index([paidAt])
+}
+
+model OrderItem {
+  id                String  @id @default(uuid())
+  orderId           String
+  externalLineId    String
+  variationId       String? // null = unmapped SKU
+  productCode       String // snapshot
+  quantity          Int
+  unitPriceMyr      Decimal @db.Decimal(12, 2)
+  cancelledQuantity Int     @default(0) // units of this line we cancelled on the marketplace (a retry cancels only the rest)
+
+  order     Order      @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  variation Variation? @relation(fields: [variationId], references: [id], onDelete: Restrict)
+  units     EsimUnit[]
+
+  @@unique([orderId, externalLineId])
+}
+
+model EsimUnit {
+  id                   String     @id @default(uuid())
+  orderItemId          String
+  unitIndex            Int
+  status               UnitStatus @default(PENDING)
+  productCode          String
+  costUsd              Decimal    @db.Decimal(28, 2)
+  fxUsdMyr             Decimal    @db.Decimal(18, 8)
+  nextAttemptAt        DateTime   @default(now())
+  claimedAt            DateTime? // time of the latest purchase claim (= last send); the stale sweep measures from it
+  claimVersion         Int        @default(0) // +1 per purchase claim; only the claim holding the current version may move the unit
+  holdReason           String?
+  refundHold           Boolean    @default(false) // set in the same tx that inserts a RefundUnit
+  providerOrderNo      String?    @unique
+  iccid                String?    @unique
+  qrCode               String?
+  latestActivationTime DateTime?
+  providerOrderStatus  String?
+  providerStatusAt     DateTime?
+  profileState         String?
+  profileStateAt       DateTime?
+  issuedAt             DateTime?
+  deliveredAt          DateTime?
+
+  orderItem  OrderItem         @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  attempts   PurchaseAttempt[]
+  refundUnit RefundUnit?
+
+  @@unique([orderItemId, unitIndex])
+  @@index([status, nextAttemptAt])
+}
+
+model PurchaseAttempt {
+  id              String        @id @default(uuid())
+  unitId          String
+  attemptNo       Int
+  idempotencyKey  String        @unique
+  channelOrderNo  String        @unique
+  status          AttemptStatus @default(SENT)
+  providerOrderNo String?
+  errorCode       String?
+  sendCount       Int           @default(0) // createOrder calls made with this key
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  unit EsimUnit @relation(fields: [unitId], references: [id], onDelete: Restrict)
+
+  @@unique([unitId, attemptNo])
+}
+
+model Refund {
+  id               String       @id @default(uuid())
+  orderId          String
+  channel          Channel
+  externalRefundId String
+  status           RefundStatus
+  refundCase       RefundCase
+  buyerRefundMyr   Decimal      @db.Decimal(12, 2)
+  requestedAt      DateTime
+  raw              Json
+
+  order Order        @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  units RefundUnit[]
+
+  @@unique([channel, externalRefundId])
+}
+
+model RefundUnit {
+  id                String    @id @default(uuid())
+  refundId          String
+  unitId            String    @unique // an eSIM is refunded once
+  buyerAmountMyr    Decimal   @db.Decimal(12, 2)
+  providerCreditUsd Decimal?  @db.Decimal(28, 2) // null = pending, 0 = none
+  providerCreditAt  DateTime?
+  providerCreditBy  String?
+  usageAtRefund     String?
+  terminateResult   String?
+
+  refund Refund   @relation(fields: [refundId], references: [id], onDelete: Restrict)
+  unit   EsimUnit @relation(fields: [unitId], references: [id], onDelete: Restrict)
+}
+
+model SettlementLine {
+  id          String           @id @default(uuid())
+  orderId     String
+  source      SettlementSource
+  externalRef String
+  feeName     String
+  amountMyr   Decimal          @db.Decimal(12, 2) // signed
+  final       Boolean
+  raw         Json
+  updatedAt   DateTime         @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@unique([source, externalRef])
+}
+
+model InboundEvent {
+  id             String      @id @default(uuid())
+  source         EventSource
+  dedupeKey      String
+  kind           String
+  payload        Json
+  signatureValid Boolean
+  receivedAt     DateTime    @default(now())
+  processedAt    DateTime?
+  attempts       Int         @default(0)
+  lastError      String?
+
+  @@unique([source, dedupeKey])
+  @@index([processedAt])
+}

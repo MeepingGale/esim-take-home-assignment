@@ -1,0 +1,55 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-esim}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-esim}
+      POSTGRES_DB: esim
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d esim"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    env_file: ./backend/.env.example
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-esim}:${POSTGRES_PASSWORD:-esim}@db:5432/esim
+      PROVIDER_MODE: mock
+      MARKETPLACE_MODE: mock
+      SIMULATOR_ENABLED: "true"
+      MOCK_CHECKOUT_ENABLED: "true"
+      # demo only — change for any real deployment
+      ADMIN_API_KEY: demo-admin-key-change-me
+      WEBSITE_API_KEY: demo-website-key-change-me
+      WORKER_ENABLED: "true"
+      # demo: a dropped provider webhook is recovered by reconciliation after 20 s (default 30 min)
+      RECONCILE_AFTER_MS: "20000"
+    command: sh -c "npm run db:migrate && npm run db:seed && npm start"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${API_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- 127.0.0.1:3000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+
+volumes:
+  pgdata:

@@ -1,0 +1,9 @@
+{
+  "error": "",
+  "message": "",
+  "request_id": "req-price",
+  "response": {
+    "success_list": [{ "model_id": 5001, "original_price": 12.5 }],
+    "failure_list": [{ "model_id": 5002, "failed_message": "price exceeds 7x of the lowest price" }]
+  }
+}

@@ -1,0 +1,1 @@
+{ "code": 29, "shop_id": 2000001, "timestamp": 1796001010, "success": 1, "data": { "order_sn": "2612120RDY001", "return_sn": "2612120RET001", "updated_values": [{ "field": "status", "old_value": "REQUESTED", "new_value": "ACCEPTED" }] } }

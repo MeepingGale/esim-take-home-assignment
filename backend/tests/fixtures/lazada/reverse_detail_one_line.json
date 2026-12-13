@@ -1,0 +1,13 @@
+{
+  "code": "0",
+  "request_id": "req-reverse",
+  "data": {
+    "reverse_order_id": "9001",
+    "trade_order_id": "26121200001",
+    "request_type": "RETURN",
+    "reverse_status": "REFUND_SUCCESS",
+    "reverse_order_lines": [
+      { "reverse_order_line_id": "90011", "trade_order_line_id": "7001", "reverse_status": "REFUND_SUCCESS", "refund_amount": 2500 }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "error": "",
+  "message": "",
+  "request_id": "req-escrow",
+  "response": {
+    "order_sn": "2612120RDY001",
+    "order_income": {
+      "escrow_amount": 66.5,
+      "escrow_amount_after_adjustment": 64.25,
+      "seller_return_refund": 0,
+      "commission_fee": 5.25,
+      "service_fee": 2.0,
+      "buyer_total_amount": 75.0
+    }
+  }
+}

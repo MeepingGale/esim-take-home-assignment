@@ -1,0 +1,18 @@
+{
+  "error": "",
+  "message": "",
+  "request_id": "req-return",
+  "response": {
+    "return_sn": "2612120RET001",
+    "order_sn": "2612120RDY001",
+    "status": "ACCEPTED",
+    "reason": "NOT_RECEIVED",
+    "refund_amount": 25.0,
+    "currency": "MYR",
+    "return_solution": 1,
+    "update_time": 1796001000,
+    "item": [
+      { "item_id": 111, "model_id": 222, "name": "eSIM Japan", "amount": 1, "item_price": 25.0, "refund_amount": 25.0, "is_add_on_deal": false }
+    ]
+  }
+}

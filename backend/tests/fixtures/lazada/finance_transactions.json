@@ -1,0 +1,11 @@
+{
+  "code": "0",
+  "request_id": "req-finance",
+  "data": [
+    { "transaction_type": "Item Price Credit", "fee_name": "Item Price Credit", "amount": "25.00", "order_no": "26121200001", "orderItem_no": "7001", "transaction_number": "TX-1001", "paid_status": "paid" },
+    { "transaction_type": "Commission", "fee_name": "Commission", "amount": "-2.50", "order_no": "26121200001", "orderItem_no": "7001", "transaction_number": "TX-1002", "paid_status": "paid" },
+    { "transaction_type": "Payment Fee", "fee_name": "Payment Fee", "amount": "-0.75", "order_no": "26121200001", "orderItem_no": "7001", "transaction_number": "TX-1003", "paid_status": "paid" },
+    { "transaction_type": "Item Price Credit", "fee_name": "Item Price Credit", "amount": "25.00", "order_no": "26121200001", "orderItem_no": "7002", "transaction_number": "TX-1004", "paid_status": "paid" },
+    { "transaction_type": "Commission", "fee_name": "Commission", "amount": "-2.50", "order_no": "26121200001", "orderItem_no": "7002", "transaction_number": "TX-1005", "paid_status": "unpaid" }
+  ]
+}
